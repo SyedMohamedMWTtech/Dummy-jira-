@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FlowForge Workflow App</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="ambient-orb orb-one"></div>
+    <div class="ambient-orb orb-two"></div>
+
+    <div class="app-frame">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <div class="brand-mark">F</div>
+          <div>
+            <p class="eyebrow">Jira-style Workflow App</p>
+            <h1>FlowForge</h1>
+          </div>
+        </div>
+
+        <button id="openIssueModal" class="primary-button full-width">Create Issue</button>
+
+        <section class="sidebar-section">
+          <div class="section-title-row">
+            <p class="section-title">Portfolio</p>
+            <span id="projectCount" class="section-chip">0</span>
+          </div>
+          <div id="projectList" class="project-list"></div>
+        </section>
+
+        <section class="sidebar-section">
+          <div class="section-title-row">
+            <p class="section-title">Team Load</p>
+            <span class="section-chip">Live</span>
+          </div>
+          <div id="memberLoad" class="member-load"></div>
+        </section>
+      </aside>
+
+      <main class="main-shell">
+        <header class="topbar">
+          <div class="hero-copy">
+            <p class="eyebrow">Delivery Command Center</p>
+            <h2>Move work with clarity, calm, and real-time visibility.</h2>
+            <p class="hero-text">
+              Designed for product teams that want a clean Jira-style workflow board without losing the executive pulse.
+            </p>
+          </div>
+
+          <div class="topbar-actions">
+            <label class="search-shell">
+              <span>Search</span>
+              <input id="searchInput" type="search" placeholder="Search issues, projects, or descriptions" />
+            </label>
+            <button id="refreshButton" class="secondary-button">Refresh</button>
+          </div>
+        </header>
+
+        <section class="filters-shell">
+          <label>
+            <span>Project</span>
+            <select id="projectFilter"></select>
+          </label>
+          <label>
+            <span>Assignee</span>
+            <select id="assigneeFilter"></select>
+          </label>
+          <label>
+            <span>Priority</span>
+            <select id="priorityFilter"></select>
+          </label>
+          <button id="clearFiltersButton" class="ghost-button">Reset Filters</button>
+        </section>
+
+        <section id="metricsGrid" class="metrics-grid"></section>
+
+        <section class="builder-grid">
+          <div class="builder-shell workflow-entry-shell">
+            <div class="shell-header">
+              <div>
+                <p class="shell-eyebrow">Workflow Builder</p>
+                <h3>Open dedicated workflow designer</h3>
+              </div>
+              <p id="workflowSummary" class="shell-meta">Loading workflow definition...</p>
+            </div>
+            <div class="workflow-entry-card">
+              <div class="workflow-entry-copy">
+                <p class="workflow-entry-title">Keep the workspace focused and open the workflow canvas only when you need it.</p>
+                <p class="workflow-entry-text">
+                  Use the dedicated builder for drag and drop, auto format, zoom, preview, and export without cluttering the delivery dashboard.
+                </p>
+              </div>
+              <div id="workflowHighlights" class="workflow-highlights"></div>
+              <div class="workflow-entry-actions">
+                <a href="/workflow-builder" class="primary-button">Open Workflow Builder</a>
+                <a href="/workflow-preview" class="secondary-button">Preview Workflow</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="transition-shell">
+            <div class="shell-header">
+              <div>
+                <p class="shell-eyebrow">Transition Rules</p>
+                <h3>Allowed moves</h3>
+              </div>
+            </div>
+            <div id="transitionList" class="transition-list"></div>
+          </div>
+        </section>
+
+        <section class="workspace-grid">
+          <div class="board-shell">
+            <div class="shell-header">
+              <div>
+                <p class="shell-eyebrow">Issue Board</p>
+                <h3>Workflow-backed issue lanes</h3>
+              </div>
+              <p id="boardSummary" class="shell-meta">Loading current sprint view...</p>
+            </div>
+            <div id="board" class="board"></div>
+          </div>
+
+          <div class="activity-shell">
+            <div class="shell-header">
+              <div>
+                <p class="shell-eyebrow">Recent Signal</p>
+                <h3>Latest movement</h3>
+              </div>
+            </div>
+            <div id="activityFeed" class="activity-feed"></div>
+          </div>
+        </section>
+      </main>
+
+      <aside id="drawer" class="drawer">
+        <div class="drawer-empty">
+          <p class="eyebrow">Issue Detail</p>
+          <h3>Pick a card to inspect it</h3>
+          <p>
+            Use the workflow board to review details, update ownership, adjust priority, and capture comments without leaving the page.
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <div id="toastStack" class="toast-stack"></div>
+
+    <div id="modalBackdrop" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Quick Create</p>
+            <h3>New Issue</h3>
+          </div>
+          <button id="closeModalButton" class="icon-button" aria-label="Close create issue form">x</button>
+        </div>
+
+        <form id="createIssueForm" class="form-grid">
+          <label class="field field-span-2">
+            <span>Title</span>
+            <input id="createTitle" name="title" type="text" placeholder="What should the team ship next?" required />
+          </label>
+
+          <label class="field">
+            <span>Project</span>
+            <select id="createProject" name="project_id" required></select>
+          </label>
+
+          <label class="field">
+            <span>Assignee</span>
+            <select id="createAssignee" name="assignee_id"></select>
+          </label>
+
+          <label class="field">
+            <span>Priority</span>
+            <select id="createPriority" name="priority"></select>
+          </label>
+
+          <label class="field">
+            <span>Issue Type</span>
+            <select id="createType" name="issue_type"></select>
+          </label>
+
+          <label class="field">
+            <span>Story Points</span>
+            <input id="createStoryPoints" name="story_points" type="number" min="0" max="40" value="3" />
+          </label>
+
+          <label class="field">
+            <span>Due Date</span>
+            <input id="createDueDate" name="due_date" type="date" />
+          </label>
+
+          <label class="field field-span-2 checkbox-field">
+            <input id="createBlocked" name="blocked" type="checkbox" />
+            <span>Mark as blocked</span>
+          </label>
+
+          <label class="field field-span-2">
+            <span>Description</span>
+            <textarea id="createDescription" name="description" rows="4" placeholder="Add the context your team needs."></textarea>
+          </label>
+
+          <div class="form-actions field-span-2">
+            <button type="button" id="cancelModalButton" class="ghost-button">Cancel</button>
+            <button type="submit" class="primary-button">Create Issue</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

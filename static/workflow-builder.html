@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FlowForge Workflow Builder</title>
+    <link rel="stylesheet" href="/static/workflow-builder.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Workflow Designer</p>
+          <h1>Jira-style Workflow Builder</h1>
+          <p class="subtitle">Model statuses, directional transitions, labels, preview routes, and export-ready diagrams.</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="autoLayoutButton" class="secondary-button">Auto Layout</button>
+          <button id="autoFormatButton" class="secondary-button">Auto Format</button>
+          <button id="arrangeLinesButton" class="secondary-button">Arrange Lines</button>
+          <button id="loadDummyButton" class="secondary-button">Load Dummy Data</button>
+          <button id="resetSampleButton" class="secondary-button">Reset Sample</button>
+          <button id="previewButton" class="secondary-button">Preview In New Tab</button>
+          <button id="exportButton" class="primary-button">Export Image</button>
+        </div>
+      </header>
+
+      <main class="builder-layout">
+        <aside class="panel left-panel">
+          <section class="panel-section">
+            <p class="section-kicker">Workflow</p>
+            <label class="field">
+              <span>Name</span>
+              <input id="workflowName" type="text" placeholder="Software workflow" />
+            </label>
+            <label class="field">
+              <span>Description</span>
+              <textarea id="workflowDescription" rows="3" placeholder="Describe what this workflow is used for."></textarea>
+            </label>
+            <div class="section-head compact-head">
+              <div>
+                <p class="section-kicker">Line Feel</p>
+                <h2>Lazy Connector Shapes</h2>
+              </div>
+            </div>
+            <p class="helper-text">One tap changes the default look for new transitions and updates every line already on the canvas.</p>
+            <div id="routePresetRow" class="route-preset-row">
+              <button type="button" class="route-preset-chip" data-route-preset="auto">Lazy Auto</button>
+              <button type="button" class="route-preset-chip" data-route-preset="zigzag">Zig-Zag</button>
+              <button type="button" class="route-preset-chip" data-route-preset="smooth">Smooth</button>
+              <button type="button" class="route-preset-chip" data-route-preset="curved">Curved</button>
+              <button type="button" class="route-preset-chip" data-route-preset="metro">Metro</button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">Quick Build</p>
+                <h2>Drag Presets</h2>
+              </div>
+            </div>
+            <p class="helper-text">Drag a status chip onto the canvas or tap a quick-add button if you want the builder to place it for you.</p>
+            <div class="preset-list">
+              <button class="preset-card preset-open" draggable="true" data-preset-status="Open" data-preset-category="To Do" data-preset-color="#4C6E91">Open</button>
+              <button class="preset-card preset-progress" draggable="true" data-preset-status="In Progress" data-preset-category="In Progress" data-preset-color="#F3C74F">In Progress</button>
+              <button class="preset-card preset-resolved" draggable="true" data-preset-status="Resolved" data-preset-category="Done" data-preset-color="#1F8F3A">Resolved</button>
+              <button class="preset-card preset-open" draggable="true" data-preset-status="Reopened" data-preset-category="To Do" data-preset-color="#4C6E91">Reopened</button>
+              <button class="preset-card preset-resolved" draggable="true" data-preset-status="Closed" data-preset-category="Done" data-preset-color="#1F8F3A">Closed</button>
+            </div>
+            <div class="quick-chip-row">
+              <button class="quick-chip" type="button" data-quick-status="Open" data-quick-category="To Do" data-quick-color="#4C6E91">+ Open</button>
+              <button class="quick-chip" type="button" data-quick-status="In Progress" data-quick-category="In Progress" data-quick-color="#F3C74F">+ In Progress</button>
+              <button class="quick-chip" type="button" data-quick-status="Resolved" data-quick-category="Done" data-quick-color="#1F8F3A">+ Resolved</button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">Statuses</p>
+                <h2>Add Node</h2>
+              </div>
+            </div>
+            <form id="statusForm" class="stack-form">
+              <label class="field">
+                <span>Status Name</span>
+                <input id="statusName" type="text" placeholder="Open" required />
+              </label>
+              <label class="field">
+                <span>Category</span>
+                <select id="statusCategory">
+                  <option value="To Do">To Do</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Done">Done</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Color</span>
+                <input id="statusColor" type="color" value="#4C6E91" />
+              </label>
+              <div class="button-row">
+                <button type="submit" class="primary-button">Add Status</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">Transitions</p>
+                <h2>Add Transition</h2>
+              </div>
+            </div>
+            <form id="transitionForm" class="stack-form">
+              <label class="field">
+                <span>Label</span>
+                <input id="transitionName" type="text" placeholder="Start Progress" required />
+              </label>
+              <label class="field">
+                <span>From</span>
+                <select id="transitionFrom"></select>
+              </label>
+              <label class="field">
+                <span>To</span>
+                <select id="transitionTo"></select>
+              </label>
+              <label class="field">
+                <span>Style</span>
+                <select id="transitionStyle">
+                  <option value="primary">Primary</option>
+                  <option value="return">Return</option>
+                  <option value="closing">Closing</option>
+                  <option value="global">Global</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Line Shape</span>
+                <select id="transitionRoute">
+                  <option value="auto">Lazy Auto</option>
+                  <option value="zigzag">Zig-Zag</option>
+                  <option value="smooth">Smooth</option>
+                  <option value="curved">Curved</option>
+                  <option value="metro">Metro</option>
+                </select>
+              </label>
+              <div class="button-row">
+                <button type="submit" class="primary-button">Add Transition</button>
+              </div>
+            </form>
+          </section>
+        </aside>
+
+        <section class="canvas-panel">
+          <div class="canvas-head">
+            <div>
+              <p class="section-kicker">Diagram</p>
+              <h2 id="canvasTitle">Workflow Map</h2>
+            </div>
+            <div class="canvas-meta">
+              <span id="canvasScalePill" class="meta-pill">100% fit</span>
+              <span id="statusCountPill" class="meta-pill">0 statuses</span>
+              <span id="transitionCountPill" class="meta-pill">0 transitions</span>
+            </div>
+          </div>
+          <div id="canvasContainer" class="canvas-container">
+            <div class="canvas-overlay-toolbar">
+              <button class="overlay-chip preset-open" draggable="true" data-preset-status="Open" data-preset-category="To Do" data-preset-color="#4C6E91">Drag Open</button>
+              <button class="overlay-chip preset-progress" draggable="true" data-preset-status="In Progress" data-preset-category="In Progress" data-preset-color="#F3C74F">Drag In Progress</button>
+              <button class="overlay-chip preset-resolved" draggable="true" data-preset-status="Resolved" data-preset-category="Done" data-preset-color="#1F8F3A">Drag Resolved</button>
+            </div>
+            <div id="trashDock" class="trash-dock">Drop here to delete</div>
+            <div id="canvasSurface" class="canvas-surface"></div>
+          </div>
+          <p class="canvas-help">Drag statuses to reposition them, drag empty canvas space to pan across the workflow, pinch or use Ctrl/Cmd plus wheel to zoom, double-click the canvas to drop a new node, drag the connector handle or the START handle to another node to create a transition, or drag a node to the trash zone to delete it. Lines auto-fix while you move things, and Arrange Lines gives you a one-click cleanup pass.</p>
+        </section>
+
+        <aside class="panel right-panel">
+          <section class="panel-section">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">Inspector</p>
+                <h2>Selected Item</h2>
+              </div>
+            </div>
+            <div id="inspector" class="inspector-empty">
+              Select a status node or transition line to edit its Jira-style properties.
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-head">
+              <div>
+                <p class="section-kicker">Outline</p>
+                <h2>Workflow Objects</h2>
+              </div>
+            </div>
+            <div id="outlineStatuses" class="outline-list"></div>
+            <div id="outlineTransitions" class="outline-list"></div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div id="toastStack" class="toast-stack"></div>
+
+    <script src="/static/workflow-builder.js" defer></script>
+  </body>
+</html>
